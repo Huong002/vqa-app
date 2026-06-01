@@ -62,7 +62,7 @@ def compute_spatial_relations(
             if a is b:
                 continue
 
-            pred, conf = _predicate_between(a, b, mid_x, mid_y)
+            pred, conf = _predicate_between(a, b, mid_x, mid_y, img_width, img_height)
             if pred is not None:
                 relations.append(
                     SpatialRelation(
@@ -81,6 +81,8 @@ def _predicate_between(
     b: DetectedObject,
     mid_x: float,
     mid_y: float,
+    img_width: float,
+    img_height: float,
 ) -> tuple[str | None, float]:
     """Determine the spatial predicate from object *a* to object *b*."""
     ax, ay = a.center
@@ -103,8 +105,6 @@ def _predicate_between(
     # Normalise by image dimensions to get relative distance
     rel_dx = dx / (img_width if img_width else 1)
     rel_dy = dy / (img_height if img_height else 1)
-    _img_width, _img_height = img_width, img_height  # for closure below
-
     def _classify_direction(
         dx: float, dy: float
     ) -> tuple[str | None, float]:

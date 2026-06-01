@@ -20,6 +20,10 @@ export default function Home() {
 
   const handleUpload = useCallback(
     (file: File) => {
+      console.log("[page] handleUpload called:", {
+        fileName: file.name,
+        questions: initialQuestions,
+      })
       setShowInitialQuestions(true)
       upload(file, initialQuestions)
     },

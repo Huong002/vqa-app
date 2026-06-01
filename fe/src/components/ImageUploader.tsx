@@ -41,7 +41,16 @@ export function ImageUploader({ onUpload, busy }: Props) {
 
   const handleFile = useCallback(
     (file: File) => {
-      if (validate(file)) onUpload(file)
+      console.log("[ImageUploader] File received:", {
+        name: file.name,
+        size: (file.size / 1024).toFixed(1) + " KB",
+        type: file.type,
+        lastModified: new Date(file.lastModified).toISOString(),
+      })
+      if (validate(file)) {
+        console.log("[ImageUploader] Validation passed, calling onUpload()")
+        onUpload(file)
+      }
     },
     [onUpload, validate],
   )

@@ -75,6 +75,7 @@ export function useVQA() {
     async (file: File, questions?: string[]) => {
       // Client-side validation
       if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        console.warn("[useVQA] Rejected file type:", file.type)
         dispatch({
           type: "UPLOAD_ERROR",
           error: `Unsupported file type "${file.type}". Use JPEG, PNG, or WebP.`,
@@ -82,6 +83,7 @@ export function useVQA() {
         return
       }
       if (file.size > MAX_UPLOAD_BYTES) {
+        console.warn("[useVQA] Rejected file size:", (file.size / 1024 / 1024).toFixed(1), "MB")
         dispatch({
           type: "UPLOAD_ERROR",
           error: `File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max 16 MB.`,
@@ -89,11 +91,16 @@ export function useVQA() {
         return
       }
 
+      console.log("[useVQA] Validation passed, dispatching UPLOAD_START")
       dispatch({ type: "UPLOAD_START" })
 
       try {
         const preview = URL.createObjectURL(file)
+        console.log("[useVQA] Calling api.uploadImage...")
+        const t0 = performance.now()
         const res = await api.uploadImage(file, questions)
+        const elapsed = (performance.now() - t0).toFixed(0)
+        console.log(`[useVQA] api.uploadImage returned (${elapsed}ms):`, res)
 
         const initialChat: ChatEntry[] = res.answers.map((a) => ({
           question: a.question,
@@ -101,6 +108,7 @@ export function useVQA() {
           confidence: a.confidence,
           timestamp: new Date().toISOString(),
         }))
+        console.log("[useVQA] Mapped chat entries:", initialChat)
 
         dispatch({
           type: "UPLOAD_SUCCESS",
@@ -108,9 +116,12 @@ export function useVQA() {
           preview,
           initialChat,
         })
+        console.log("[useVQA] Dispatched UPLOAD_SUCCESS, image_id:", res.image_id)
       } catch (err: unknown) {
         const msg =
           err instanceof Error ? err.message : "Image upload failed unexpectedly."
+        console.error("[useVQA] Caught upload error:", err)
+        console.error("[useVQA] Error message for dispatch:", msg)
         dispatch({ type: "UPLOAD_ERROR", error: msg })
       }
     },

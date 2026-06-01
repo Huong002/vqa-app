@@ -18,7 +18,6 @@ from PIL import Image
 from core.config import settings
 
 
-# ── Abstract interface ─────────────────────────────────────────────────────
 
 
 class VQAService(abc.ABC):
@@ -42,7 +41,6 @@ class VQAService(abc.ABC):
         ...
 
 
-# ── Unified three-stage pipeline ───────────────────────────────────────────
 
 
 class SpatialVQAService(VQAService):
@@ -57,7 +55,6 @@ class SpatialVQAService(VQAService):
         self._scene_graph = None
         self._qwen = None
 
-    # ── Lifecycle ───────────────────────────────────────────────────────
 
     async def initialize(self) -> None:
         from core.depth_service import DepthService
@@ -90,7 +87,6 @@ class SpatialVQAService(VQAService):
         if self._qwen is not None:
             await self._qwen.shutdown()
 
-    # ── Answer ──────────────────────────────────────────────────────────
 
     async def answer(self, image: Image.Image, question: str) -> tuple[str, float | None]:
         if self._qwen is None or not self._qwen.ready:

@@ -11,7 +11,7 @@ import type {
 
 const client = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30_000,
+  timeout: 120_000, // pipeline chạy model CPU có thể mất 60-90s
 })
 
 /** Upload an image and optionally submit initial questions. */
@@ -29,15 +29,53 @@ export async function uploadImage(
     }
   }
 
-  const { data } = await client.post<ImageAnalyzeResponse>("/images/analyze", form, {
-    headers: { "Content-Type": "multipart/form-data" },
-    onUploadProgress(progressEvent) {
-      if (progressEvent.total && onProgress) {
-        onProgress(Math.round((progressEvent.loaded * 100) / progressEvent.total))
-      }
-    },
-  })
-  return data
+  console.groupCollapsed("[api] uploadImage — POST /images/analyze")
+  console.log("File:", file.name)
+  console.log("Questions:", questions)
+  console.log("Target URL:", `${API_BASE_URL}/images/analyze`)
+  for (const [k, v] of form.entries()) {
+    if (v instanceof File) {
+      console.log(`  form[${k}]: File(name=${v.name}, size=${(v.size / 1024).toFixed(1)} KB, type=${v.type})`)
+    } else {
+      console.log(`  form[${k}]: ${v}`)
+    }
+  }
+  console.groupEnd()
+
+  const t0 = performance.now()
+
+  try {
+    const { data } = await client.post<ImageAnalyzeResponse>("/images/analyze", form, {
+      // Let axios set Content-Type with the boundary — explicit header breaks multipart parsing.
+      onUploadProgress(progressEvent) {
+        if (progressEvent.total && onProgress) {
+          const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+          console.log(`[api] upload progress: ${pct}% (${(progressEvent.loaded / 1024).toFixed(0)} KB / ${(progressEvent.total / 1024).toFixed(0)} KB)`)
+          onProgress(pct)
+        }
+      },
+    })
+
+    const elapsed = (performance.now() - t0).toFixed(0)
+    console.log(`[api] ✅ Upload success (${elapsed}ms):`, data)
+    return data
+  } catch (err) {
+    const elapsed = (performance.now() - t0).toFixed(0)
+    console.error(`[api] ❌ Upload failed (${elapsed}ms):`, err)
+    if (axios.isAxiosError(err)) {
+      console.error("  Axios error details:", {
+        status: err.response?.status,
+        statusText: err.response?.statusText,
+        responseBody: err.response?.data,
+        config: {
+          url: err.config?.url,
+          method: err.config?.method,
+          baseURL: err.config?.baseURL,
+        },
+      })
+    }
+    throw err
+  }
 }
 
 /** Ask a follow-up question about a previously uploaded image. */

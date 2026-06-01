@@ -48,9 +48,9 @@ class QwenService:
         self._model = AutoModelForCausalLM.from_pretrained(
             local_path,
             torch_dtype=torch.float32,
-            device_map="cpu",
             trust_remote_code=False,
         )
+        self._model.to("cpu")
         self._model.eval()
 
         # Write downloaded files back to local dir when sourced from HF
