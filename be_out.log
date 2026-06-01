@@ -1,5 +1,0 @@
-INFO:     127.0.0.1:58851 - "OPTIONS /images/analyze HTTP/1.1" 200 OK
-INFO:     127.0.0.1:58851 - "POST /images/analyze HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65023 - "OPTIONS /images/9c31176dd0cb4be9bd3a5e35aa7b098e/ask HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65023 - "POST /images/9c31176dd0cb4be9bd3a5e35aa7b098e/ask HTTP/1.1" 200 OK
-INFO:     127.0.0.1:65023 - "POST /images/9c31176dd0cb4be9bd3a5e35aa7b098e/ask HTTP/1.1" 200 OK

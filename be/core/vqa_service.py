@@ -1,14 +1,16 @@
-"""VQA service abstraction layer.
+"""VQA service — three-stage spatial pipeline orchestrator.
 
-The abstract ``VQAService`` defines the interface.  Swap in a real model
-(e.g. HuggingFace, OpenAI, local ONNX) by implementing the same contract.
+Stage 1 – Perception:   YOLO11n object detection
+                        Depth-Anything-V2 depth estimation
+                        Shapely spatial relations
+Stage 2 – Knowledge:    ConceptNet commonsense retrieval
+                        Visual Genome scene-graph matching
+Stage 3 – Reasoning:    Structured prompt → Qwen2.5-0.5B generation
 """
 
 from __future__ import annotations
 
 import abc
-import random
-import string
 from pathlib import Path
 
 from PIL import Image
@@ -16,12 +18,11 @@ from PIL import Image
 from core.config import settings
 
 
-class VQAService(abc.ABC):
-    """Abstract VQA model interface.
+# ── Abstract interface ─────────────────────────────────────────────────────
 
-    All image properties (width, height) are extracted by the caller so the
-    concrete model only needs to answer questions about an already-loaded image.
-    """
+
+class VQAService(abc.ABC):
+    """Abstract VQA model interface."""
 
     @abc.abstractmethod
     async def answer(
@@ -41,59 +42,151 @@ class VQAService(abc.ABC):
         ...
 
 
-# ── Mock implementation ─────────────────────────────────────────────────────
+# ── Unified three-stage pipeline ───────────────────────────────────────────
 
 
-class MockVQAService(VQAService):
-    """Returns canned answers.
+class SpatialVQAService(VQAService):
+    """Three-stage VQA: YOLO → Depth → Spatial → Knowledge → Qwen."""
 
-    Remove/replace when a real model is plugged in.
-    """
+    def __init__(self) -> None:
+        from core.yolo_service import YOLODetector
 
-    # Some thematic responses to avoid fully random gibberish
-    _THEMES = {
-        "color": "The dominant color in this image appears to be a warm shade of amber-orange.",
-        "object": "I can see several objects including what appears to be a vehicle and some trees in the background.",
-        "people": "There are people visible in this image. They appear to be engaged in an outdoor activity.",
-        "count": "I count approximately three distinct objects matching your description.",
-        "default": "Based on the image content, I can provide an analysis. The image contains visual elements that suggest an outdoor scene with natural lighting.",
-    }
+        self._yolo = YOLODetector()
+        self._depth = None
+        self._conceptnet = None
+        self._scene_graph = None
+        self._qwen = None
+
+    # ── Lifecycle ───────────────────────────────────────────────────────
 
     async def initialize(self) -> None:
-        pass  # nothing to load for mock
+        from core.depth_service import DepthService
+        from core.conceptnet_client import ConceptNetClient
+        from core.scene_graph_store import SceneGraphStore
+        from core.qwen_service import QwenService
+
+        await self._yolo.initialize()
+
+        self._depth = DepthService()
+        await self._depth.initialize()
+
+        self._conceptnet = ConceptNetClient()
+        await self._conceptnet.initialize()
+
+        self._scene_graph = SceneGraphStore()
+        await self._scene_graph.initialize()
+
+        self._qwen = QwenService()
+        await self._qwen.initialize()
 
     async def shutdown(self) -> None:
-        pass
+        await self._yolo.shutdown()
+        if self._depth is not None:
+            await self._depth.shutdown()
+        if self._conceptnet is not None:
+            await self._conceptnet.shutdown()
+        if self._scene_graph is not None:
+            await self._scene_graph.shutdown()
+        if self._qwen is not None:
+            await self._qwen.shutdown()
 
-    async def answer(
+    # ── Answer ──────────────────────────────────────────────────────────
+
+    async def answer(self, image: Image.Image, question: str) -> tuple[str, float | None]:
+        if self._qwen is None or not self._qwen.ready:
+            return await self._fallback_answer(image, question)
+
+        # Stage 1 — Perception
+        objects, img_w, img_h = await self._yolo.detect(image)
+
+        depth_avg = None
+        if self._depth is not None and self._depth.ready:
+            d_avg, _, _ = await self._depth.estimate(image)
+            depth_avg = d_avg
+
+        from core.spatial_service import compute_spatial_relations
+
+        spatial_rels = compute_spatial_relations(objects, img_w, img_h)
+
+        # Stage 2 — Knowledge
+        from core.prompt_builder import (
+            SceneObject,
+            SceneRelation,
+            CommonsenseFact,
+        )
+
+        scene_objects = [
+            SceneObject(
+                label=o.label,
+                confidence=o.confidence,
+                bbox=(o.x1, o.y1, o.x2, o.y2),
+                depth_avg=depth_avg or 0.0,
+            )
+            for o in objects
+        ]
+
+        scene_relations = [
+            SceneRelation(
+                subject=r.subject,
+                predicate=r.predicate,
+                object=r.object,
+                confidence=r.confidence,
+            )
+            for r in spatial_rels
+        ]
+
+        commonsense_facts: list[CommonsenseFact] = []
+        if self._conceptnet is not None:
+            for obj in objects[:3]:
+                facts = await self._conceptnet.query(obj.label, limit=5)
+                for f in facts:
+                    commonsense_facts.append(
+                        CommonsenseFact(
+                            subject=f.subject,
+                            relation=f.relation,
+                            target=f.target,
+                            weight=f.weight,
+                        )
+                    )
+
+        # Build structured prompt
+        from core.prompt_builder import build_prompt
+
+        prompt = build_prompt(
+            question=question,
+            objects=scene_objects,
+            relations=scene_relations,
+            commonsense=commonsense_facts,
+            depth_avg=depth_avg,
+        )
+
+        # Stage 3 — Reasoning
+        answer_text = await self._qwen.generate(
+            system_prompt=prompt.system,
+            user_prompt=prompt.user,
+        )
+
+        confidence = 0.85 if answer_text else None
+        return (answer_text or "I could not generate an answer.", confidence)
+
+    async def _fallback_answer(
         self, image: Image.Image, question: str
     ) -> tuple[str, float | None]:
-        q = question.lower()
+        """Fallback when Qwen is not loaded: use YOLO-only detection."""
+        objects, img_w, img_h = await self._yolo.detect(image)
+        if not objects:
+            return "I don't recognize any objects in this image.", 0.5
 
-        # Rough keyword-based "routing" for demo purposes
-        if any(w in q for w in ("color", "colour", "shade")):
-            text = self._THEMES["color"]
-        elif any(w in q for w in ("who", "person", "people", "human")):
-            text = self._THEMES["people"]
-        elif any(w in q for w in ("how many", "count", "number of")):
-            text = self._THEMES["count"]
-        elif any(w in q for w in ("what", "object", "thing")):
-            text = self._THEMES["object"]
-        else:
-            text = self._THEMES["default"]
+        from collections import Counter
 
-        # Fake confidence — in production this comes from logits / softmax
-        confidence = round(random.uniform(0.65, 0.95), 4)
-
-        # Simulate slight processing latency
-        import asyncio
-
-        await asyncio.sleep(0.3)
-
-        return f"{text} (Image size: {image.size[0]}×{image.size[1]} px)", confidence
+        counts: Counter[str] = Counter(o.label for o in objects)
+        items = ", ".join(
+            f"{c} {n}{'s' if c > 1 else ''}"
+            for n, c in sorted(counts.items(), key=lambda x: -x[1])
+        )
+        return f"I detected {sum(counts.values())} object(s): {items}.", 0.85
 
 
-# ── Singleton ───────────────────────────────────────────────────────────────
 
 _service: VQAService | None = None
 
@@ -102,13 +195,7 @@ def get_service() -> VQAService:
     """Return the application-wide VQA service instance."""
     global _service
     if _service is None:
-        from core.yolo_service import YOLOVQAService
-
-        model_path = Path(settings.yolo_model_path)
-        if model_path.exists():
-            _service = YOLOVQAService(str(model_path))
-        else:
-            _service = MockVQAService()
+        _service = SpatialVQAService()
     return _service
 
 
@@ -122,10 +209,3 @@ async def close_service() -> None:
     """Called once at shutdown."""
     svc = get_service()
     await svc.shutdown()
-
-
-# ── Helpers ─────────────────────────────────────────────────────────────────
-
-
-def _random_id(length: int = 12) -> str:
-    return "".join(random.choices(string.ascii_lowercase + string.digits, k=length))

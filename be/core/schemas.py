@@ -5,9 +5,6 @@ from datetime import datetime
 from pydantic import BaseModel, Field
 
 
-# ── Response ────────────────────────────────────────────────────────────────
-
-
 class AnswerResponse(BaseModel):
     """A single question-answer pair for one user question."""
 
@@ -48,16 +45,10 @@ class AskResponse(BaseModel):
     confidence: float | None = None
 
 
-# ── Request ─────────────────────────────────────────────────────────────────
-
-
 class AskRequest(BaseModel):
     """Payload for POST /images/{image_id}/ask."""
 
     question: str = Field(..., min_length=1, max_length=1024)
-
-
-# ── Error ────────────────────────────────────────────────────────────────────
 
 
 class ErrorResponse(BaseModel):
