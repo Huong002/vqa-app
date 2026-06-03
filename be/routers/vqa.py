@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import uuid
 from pathlib import Path
 
@@ -84,8 +85,17 @@ async def analyze_image(
     # ── Answer optional initial questions ────────────────────────────────
     answers: list[AnswerResponse] = []
     if questions:
-        for q in questions:
-            text, conf = await service.answer(pil, q)
+        # Run perception ONCE (YOLO + Depth + Spatial) — was repeated per question
+        objects, spatial_rels, depth_avg = await service.perceive(pil)
+
+        # Answer all questions in parallel sharing the same perception data
+        tasks = [
+            service.answer(pil, q, objects, spatial_rels, depth_avg)
+            for q in questions
+        ]
+        results = await asyncio.gather(*tasks)
+
+        for q, (text, conf) in zip(questions, results):
             answers.append(AnswerResponse(question=q, answer=text, confidence=conf))
             _store[image_id]["chat"].append({
                 "question": q,

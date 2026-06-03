@@ -1,0 +1,59 @@
+INFO:     Started server process [17376]
+INFO:     Waiting for application startup.
+21:05:26 | INFO     | vqa.service | ==================================================
+21:05:26 | INFO     | vqa.service | B\u1eaeT \u0110\u1ea6U KH\u1edeI T\u1ea0O T\u1ea4T C\u1ea2 MÔ HÌNH AI (song song)
+21:05:26 | INFO     | vqa.service | ==================================================
+21:05:26 | INFO     | vqa.yolo | --- \u0110ang b\u1eaft \u0111\u1ea7u t\u1ea3i mô hình YOLO ---
+21:05:28 | INFO     | vqa.yolo | YOLO: \u0110ã kh\u1edfi t\u1ea1o class, \u0111ang load weights t\u1eeb \u1ed5 c\u1ee9ng...
+21:05:28 | INFO     | vqa.yolo | YOLO: \u0110ã load weights thành công, \u0111ang ch\u1ea1y warm-up inference...
+21:05:29 | INFO     | vqa.yolo | --- YOLO \u0110Ã S\u1eb4N SÀNG ---
+21:05:29 | INFO     | vqa.depth | --- \u0110ang b\u1eaft \u0111\u1ea7u t\u1ea3i mô hình Depth-Anything-V2 ---
+21:05:31 | WARNING  | vqa.depth | DepthService: N\u1ebfu \u0111ây là l\u1ea7n \u0111\u1ea7u, h\u1ec7 th\u1ed1ng s\u1ebd t\u1ea3i ~800MB t\u1eeb Hugging Face, vui lòng ch\u1edd...
+21:05:31 | INFO     | vqa.depth | DepthService: \u0110ang kh\u1edfi t\u1ea1o pipeline depth-estimation...
+21:05:32 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:05:32 | WARNING  | huggingface_hub.utils._http | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:05:32 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/depth-anything/Depth-Anything-V2-Base-hf/b1958afc87fb45a9e3746cb387596094de553ed8/config.json "HTTP/1.1 200 OK"
+Loading weights:   0%|          | 0/287 [00:00<?, ?it/s]Loading weights:  90%|######### | 259/287 [00:00<00:00, 2539.00it/s]Loading weights: 100%|##########| 287/287 [00:00<00:00, 2495.52it/s]
+21:05:32 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+21:05:33 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:33 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/depth-anything/Depth-Anything-V2-Base-hf/b1958afc87fb45a9e3746cb387596094de553ed8/preprocessor_config.json "HTTP/1.1 200 OK"
+21:05:33 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+21:05:33 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/depth-anything/Depth-Anything-V2-Base-hf/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:33 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/depth-anything/Depth-Anything-V2-Base-hf/b1958afc87fb45a9e3746cb387596094de553ed8/preprocessor_config.json "HTTP/1.1 200 OK"
+21:05:33 | INFO     | vqa.depth | --- Depth-Anything-V2 \u0110Ã S\u1eb4N SÀNG ---
+21:05:33 | INFO     | vqa.conceptnet | --- \u0110ang k\u1ebft n\u1ed1i ConceptNet API ---
+21:05:33 | INFO     | vqa.conceptnet | ConceptNet: \u0110ang t\u1ea1o HTTP client...
+21:05:34 | INFO     | vqa.conceptnet | --- ConceptNet API \u0110Ã S\u1eb4N SÀNG ---
+21:05:34 | INFO     | vqa.scene_graph | --- \u0110ang t\u1ea3i Scene Graph data ---
+21:05:34 | INFO     | vqa.scene_graph | SceneGraph: \u0110ang load file JSONL...
+21:05:34 | INFO     | vqa.scene_graph | SceneGraph: \u0110ã load 223 entries
+21:05:34 | INFO     | vqa.scene_graph | --- Scene Graph \u0110Ã S\u1eb4N SÀNG ---
+21:05:34 | INFO     | vqa.qwen | --- \u0110ang b\u1eaft \u0111\u1ea7u t\u1ea3i mô hình Qwen2.5-0.5B ---
+21:05:34 | INFO     | vqa.qwen | Qwen: Không tìm th\u1ea5y local weights, s\u1ebd t\u1ea3i ~1GB t\u1eeb Hugging Face...
+21:05:34 | INFO     | vqa.qwen | Qwen: \u0110ang t\u1ea3i tokenizer...
+21:05:34 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:34 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-0.5B/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json "HTTP/1.1 200 OK"
+21:05:34 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/main/tokenizer_config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:35 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-0.5B/060db6499f32faf8b98477b0a26969ef7d8b9987/tokenizer_config.json "HTTP/1.1 200 OK"
+21:05:35 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+21:05:35 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+21:05:36 | INFO     | httpx | HTTP Request: GET https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B "HTTP/1.1 200 OK"
+21:05:36 | INFO     | vqa.qwen | Qwen: Tokenizer \u0111ã s\u1eb5n sàng
+21:05:36 | INFO     | vqa.qwen | Qwen: \u0110ang t\u1ea3i model weights (có th\u1ec3 m\u1ea5t vài phút)...
+21:05:37 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:37 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-0.5B/060db6499f32faf8b98477b0a26969ef7d8b9987/config.json "HTTP/1.1 200 OK"
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:02<11:35,  2.41s/it]Loading weights:  37%|###6      | 107/290 [00:02<00:03, 59.69it/s]Loading weights:  58%|#####7    | 168/290 [00:03<00:01, 75.30it/s]Loading weights:  71%|#######1  | 207/290 [00:03<00:00, 86.25it/s]Loading weights:  84%|########3 | 243/290 [00:03<00:00, 106.27it/s]Loading weights:  93%|#########3| 271/290 [00:03<00:00, 110.98it/s]Loading weights: 100%|##########| 290/290 [00:03<00:00, 73.85it/s] 
+21:05:41 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/Qwen/Qwen2.5-0.5B/resolve/main/generation_config.json "HTTP/1.1 307 Temporary Redirect"
+21:05:42 | INFO     | httpx | HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Qwen/Qwen2.5-0.5B/060db6499f32faf8b98477b0a26969ef7d8b9987/generation_config.json "HTTP/1.1 200 OK"
+21:05:42 | INFO     | vqa.qwen | Qwen: \u0110\u01b0a model lên CPU và set eval mode...
+21:05:42 | INFO     | vqa.qwen | Qwen: L\u01b0u cached weights xu\u1ed1ng \u1ed5 c\u1ee9ng...
+21:05:59 | INFO     | vqa.qwen | --- Qwen2.5-0.5B \u0110Ã S\u1eb4N SÀNG ---
+21:06:00 | INFO     | vqa.service | ==================================================
+21:06:00 | INFO     | vqa.service | T\u1ea4T C\u1ea2 MÔ HÌNH \u0110Ã KH\u1edeI T\u1ea0O XONG
+21:06:00 | INFO     | vqa.service | ==================================================
+INFO:     Application startup complete.
+ERROR:    [Errno 10048] error while attempting to bind on address ('127.0.0.1', 8000): only one usage of each socket address (protocol/network address/port) is normally permitted
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.

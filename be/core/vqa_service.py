@@ -103,11 +103,15 @@ class SpatialVQAService(VQAService):
             await self._qwen.shutdown()
 
 
-    async def answer(self, image: Image.Image, question: str) -> tuple[str, float | None]:
-        if self._qwen is None or not self._qwen.ready:
-            return await self._fallback_answer(image, question)
+    async def perceive(
+        self, image: Image.Image
+    ) -> tuple[list, list, float | None]:
+        """Run perception stage once — YOLO + Depth + Spatial.
 
-        # Stage 1 — Perception
+        Returns ``(objects, spatial_rels, depth_avg)`` that can be
+        passed to :meth:`answer` to avoid redundant model inference
+        when answering multiple questions about the same image.
+        """
         objects, img_w, img_h = await self._yolo.detect(image)
 
         depth_avg = None
@@ -118,12 +122,27 @@ class SpatialVQAService(VQAService):
         from core.spatial_service import compute_spatial_relations
 
         spatial_rels = compute_spatial_relations(objects, img_w, img_h)
+        return objects, spatial_rels, depth_avg
+
+    async def answer(
+        self,
+        image: Image.Image,
+        question: str,
+        objects: list | None = None,
+        spatial_rels: list | None = None,
+        depth_avg: float | None = None,
+    ) -> tuple[str, float | None]:
+        if self._qwen is None or not self._qwen.ready:
+            return await self._fallback_answer(image, question)
+
+        if objects is None or spatial_rels is None:
+            objects, spatial_rels, depth_avg = await self.perceive(image)
 
         # Stage 2 — Knowledge
         from core.prompt_builder import (
+            CommonsenseFact,
             SceneObject,
             SceneRelation,
-            CommonsenseFact,
         )
 
         scene_objects = [
@@ -147,9 +166,13 @@ class SpatialVQAService(VQAService):
         ]
 
         commonsense_facts: list[CommonsenseFact] = []
-        if self._conceptnet is not None:
-            for obj in objects[:3]:
-                facts = await self._conceptnet.query(obj.label, limit=5)
+        if self._conceptnet is not None and objects:
+            cn_tasks = [
+                self._conceptnet.query(obj.label, limit=5)
+                for obj in objects[:3]
+            ]
+            cn_results = await asyncio.gather(*cn_tasks)
+            for facts in cn_results:
                 for f in facts:
                     commonsense_facts.append(
                         CommonsenseFact(

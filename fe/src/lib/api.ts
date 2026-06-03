@@ -11,7 +11,7 @@ import type {
 
 const client = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 120_000, // pipeline chạy model CPU có thể mất 60-90s
+  timeout: 300_000, // pipeline chạy model CPU có thể mất 60-90s hoặc lâu hơn
 })
 
 /** Upload an image and optionally submit initial questions. */
