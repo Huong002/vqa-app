@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import logging
+
 from PIL import Image
 
 from core.config import settings
+
+logger = logging.getLogger("vqa.depth")
 
 
 class DepthService:
@@ -17,12 +21,19 @@ class DepthService:
         self._pipe = None
 
     async def initialize(self) -> None:
+        logger.info("--- Đang bắt đầu tải mô hình Depth-Anything-V2 ---")
         from transformers import pipeline
 
+        logger.warning(
+            "DepthService: Nếu đây là lần đầu, hệ thống sẽ tải ~800MB "
+            "từ Hugging Face, vui lòng chờ..."
+        )
+        logger.info("DepthService: Đang khởi tạo pipeline depth-estimation...")
         self._pipe = pipeline(
             "depth-estimation",
             model=self._model_name,
         )
+        logger.info("--- Depth-Anything-V2 ĐÃ SẴN SÀNG ---")
 
     async def shutdown(self) -> None:
         self._pipe = None

@@ -36,14 +36,14 @@ class StructuredPrompt:
     user: str
 
 
-_SYSTEM_TEMPLATE = """You are a visual question answering assistant. You answer questions about images based on structured scene information.
+_SYSTEM_TEMPLATE = """Bạn là một trợ lý trả lời câu hỏi về hình ảnh. Bạn trả lời câu hỏi về hình ảnh dựa trên thông tin scènes có cấu trúc.
 
-Follow these rules:
-1. Answer concisely based only on the scene information provided.
-2. If the information is insufficient, state what you know and what is uncertain.
-3. Use commonsense knowledge to enrich answers when relevant.
-4. Be specific about spatial relationships (left/right/above/below/inside/contains).
-5. Mention confidence levels when appropriate."""
+Tuân theo các quy tắc sau:
+1. Trả lời ngắn gọn dựa chỉ trên thông tin scènes được cung cấp.
+2. Nếu thông tin không đủ, hãy nói điều bạn biết và điều chưa chắc chắn.
+3. Sử dụng kiến thức thông thường để làm giàu câu trả lời khi có liên quan.
+4. Cụ thể về quan hệ không gian (trái/phải/trên/dưới/bên trong/chứa).
+5. Nêu mức độ tin cậy khi thích hợp."""
 
 
 _USER_TEMPLATE = """## Detected Objects
@@ -77,10 +77,10 @@ def build_prompt(
 
     user = _USER_TEMPLATE.format(
         question=question,
-        objects=obj_lines or "(none detected)",
-        spatial=rel_lines or "(no spatial relationships)",
+        objects=obj_lines or "(không phát hiện đối tượng nào)",
+        spatial=rel_lines or "(không có quan hệ không gian)",
         depth=depth_line,
-        commonsense=cs_lines or "(no additional knowledge)",
+        commonsense=cs_lines or "(không có kiến thức bổ sung)",
     )
 
     return StructuredPrompt(system=_SYSTEM_TEMPLATE, user=user)
@@ -99,25 +99,35 @@ def _format_objects(objects: Sequence[SceneObject]) -> str:
 
 
 def _format_relations(relations: Sequence[SceneRelation]) -> str:
+    # Map English spatial predicates to Vietnamese
+    predicate_map = {
+        "left_of": "bên trái",
+        "right_of": "bên phải",
+        "above": "trên",
+        "below": "dưới",
+        "contains": "chứa",
+        "inside": "bên trong",
+    }
     lines = []
     for rel in relations:
+        vi_predicate = predicate_map.get(rel.predicate, rel.predicate)
         lines.append(
-            f"  - {rel.subject} is {rel.predicate} {rel.object} "
-            f"(confidence={rel.confidence:.2f})"
+            f"  - {rel.subject} là {vi_predicate} {rel.object} "
+            f"(độ tin cậy={rel.confidence:.2f})"
         )
     return "\n".join(lines)
 
 
 def _format_depth(depth_avg: float | None) -> str:
     if depth_avg is None:
-        return "  (not available)"
+        return "  (không có sẵn)"
     if depth_avg < 0.3:
-        desc = "close to the camera"
+        desc = "gần camera"
     elif depth_avg < 0.6:
-        desc = "at medium distance"
+        desc = "ở khoảng cách trung bình"
     else:
-        desc = "far from the camera"
-    return f"  Average scene depth: {depth_avg:.3f} ({desc})"
+        desc = "xa camera"
+    return f"  Độ sâu trung bình của cảnh: {depth_avg:.3f} ({desc})"
 
 
 def _format_commonsense(facts: Sequence[CommonsenseFact]) -> str:

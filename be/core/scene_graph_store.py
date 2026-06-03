@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from collections import Counter
 from pathlib import Path
 
 from core.config import settings
+
+logger = logging.getLogger("vqa.scene_graph")
 
 _STOP_WORDS = frozenset(
     "a an the is are was were what which who where when how many much do does did "
@@ -30,7 +33,11 @@ class SceneGraphStore:
         self._entries: list[dict] = []
 
     async def initialize(self) -> None:
+        logger.info("--- Đang tải Scene Graph data ---")
+        logger.info("SceneGraph: Đang load file JSONL...")
         self._load()
+        logger.info("SceneGraph: Đã load %d entries", self.count)
+        logger.info("--- Scene Graph ĐÃ SẴN SÀNG ---")
 
     async def shutdown(self) -> None:
         self._entries.clear()

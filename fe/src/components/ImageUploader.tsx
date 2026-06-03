@@ -109,41 +109,41 @@ export function ImageUploader({ onUpload, busy }: Props) {
         onChange={onInputChange}
       />
 
-      {busy ? (
-        <div className="flex flex-col items-center gap-3">
-          <span className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-          <p className="text-sm text-gray-500 dark:text-zinc-400">
-            Analyzing image…
-          </p>
-        </div>
-      ) : validationError ? (
-        <p className="max-w-xs text-sm text-red-600 dark:text-red-400">
-          {validationError}
-        </p>
-      ) : (
-        <>
-          {/* Upload icon */}
-          <svg
-            className="mb-3 h-10 w-10 text-gray-400 dark:text-zinc-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={1.5}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-            />
-          </svg>
-          <p className="text-sm font-medium text-gray-700 dark:text-zinc-300">
-            Drop an image here, or click to browse
-          </p>
-          <p className="mt-1 text-xs text-gray-400 dark:text-zinc-500">
-            JPEG, PNG, WebP &middot; max 16 MB
-          </p>
-        </>
-      )}
+       {busy ? (
+         <div className="flex flex-col items-center gap-3">
+           <span className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+           <p className="text-sm text-gray-500 dark:text-zinc-400">
+             Đang phân tích ảnh…
+           </p>
+         </div>
+       ) : validationError ? (
+         <p className="max-w-xs text-sm text-red-600 dark:text-red-400">
+           {validationError}
+         </p>
+       ) : (
+         <>
+           {/* Upload icon */}
+           <svg
+             className="mb-3 h-10 w-10 text-gray-400 dark:text-zinc-500"
+             fill="none"
+             viewBox="0 0 24 24"
+             stroke="currentColor"
+             strokeWidth={1.5}
+           >
+             <path
+               strokeLinecap="round"
+               strokeLinejoin="round"
+               d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
+             />
+           </svg>
+           <p className="text-sm font-medium text-gray-700 dark:text-zinc-300">
+             Thả ảnh vào đây, hoặc nhấp để duyệt
+           </p>
+           <p className="mt-1 text-xs text-gray-400 dark:text-zinc-500">
+             JPEG, PNG, WebP &middot; tối đa 16 MB
+           </p>
+         </>
+       )}
     </div>
   )
 }

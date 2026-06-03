@@ -43,26 +43,26 @@ export default function Home() {
     <div className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 py-6 sm:px-6">
       {/* ── Header ─────────────────────────────────────────────────── */}
 
-      <header className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-zinc-100">
-            VQA App
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-zinc-400">
-            Visual Question Answering
-          </p>
-        </div>
+       <header className="mb-6 flex items-center justify-between">
+         <div>
+           <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-zinc-100">
+             VQA App
+           </h1>
+           <p className="text-sm text-gray-500 dark:text-zinc-400">
+             Hỏi Đáp Trực Quan
+           </p>
+         </div>
 
-        {/* Reset button — only visible when an image is loaded */}
-        {state.imagePreview && (
-          <button
-            onClick={reset}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
-          >
-            New image
-          </button>
-        )}
-      </header>
+         {/* Nút reset — chỉ hiển thị khi có ảnh được tải lên */}
+         {state.imagePreview && (
+           <button
+             onClick={reset}
+             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+           >
+             Ảnh mới
+           </button>
+         )}
+       </header>
 
       {/* ── Image Upload Area ──────────────────────────────────────── */}
 

@@ -11,11 +11,15 @@ Stage 3 – Reasoning:    Structured prompt → Qwen2.5-0.5B generation
 from __future__ import annotations
 
 import abc
+import asyncio
+import logging
 from pathlib import Path
 
 from PIL import Image
 
 from core.config import settings
+
+logger = logging.getLogger("vqa.service")
 
 
 
@@ -62,19 +66,30 @@ class SpatialVQAService(VQAService):
         from core.scene_graph_store import SceneGraphStore
         from core.qwen_service import QwenService
 
-        await self._yolo.initialize()
+        logger.info("=" * 50)
+        logger.info("BẮT ĐẦU KHỞI TẠO TẤT CẢ MÔ HÌNH AI (song song)")
+        logger.info("=" * 50)
 
+        # Tạo instance trước
         self._depth = DepthService()
-        await self._depth.initialize()
-
         self._conceptnet = ConceptNetClient()
-        await self._conceptnet.initialize()
-
         self._scene_graph = SceneGraphStore()
-        await self._scene_graph.initialize()
-
         self._qwen = QwenService()
-        await self._qwen.initialize()
+
+        # Khởi tạo song song tất cả service
+        services = [
+            ("YOLO", self._yolo.initialize()),
+            ("Depth", self._depth.initialize()),
+            ("ConceptNet", self._conceptnet.initialize()),
+            ("SceneGraph", self._scene_graph.initialize()),
+            ("Qwen", self._qwen.initialize()),
+        ]
+
+        await asyncio.gather(*(task for _, task in services))
+
+        logger.info("=" * 50)
+        logger.info("TẤT CẢ MÔ HÌNH ĐÃ KHỞI TẠO XONG")
+        logger.info("=" * 50)
 
     async def shutdown(self) -> None:
         await self._yolo.shutdown()
@@ -168,10 +183,10 @@ class SpatialVQAService(VQAService):
     async def _fallback_answer(
         self, image: Image.Image, question: str
     ) -> tuple[str, float | None]:
-        """Fallback when Qwen is not loaded: use YOLO-only detection."""
+        """Dự phòng khi Qwen chưa được tải: sử dụng chỉ phát hiện YOLO."""
         objects, img_w, img_h = await self._yolo.detect(image)
         if not objects:
-            return "I don't recognize any objects in this image.", 0.5
+            return "Tôi không nhận diện được đối tượng nào trong hình ảnh này.", 0.5
 
         from collections import Counter
 
@@ -180,7 +195,7 @@ class SpatialVQAService(VQAService):
             f"{c} {n}{'s' if c > 1 else ''}"
             for n, c in sorted(counts.items(), key=lambda x: -x[1])
         )
-        return f"I detected {sum(counts.values())} object(s): {items}.", 0.85
+        return f"Tôi đã phát hiện {sum(counts.values())} đối tượng: {items}.", 0.85
 
 
 

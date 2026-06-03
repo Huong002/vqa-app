@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import torch
@@ -10,6 +11,8 @@ from transformers import (
 )
 
 from core.config import settings
+
+logger = logging.getLogger("vqa.qwen")
 
 
 class QwenService:
@@ -26,6 +29,7 @@ class QwenService:
         self._tokenizer: AutoTokenizer | None = None
 
     async def initialize(self) -> None:
+        logger.info("--- Đang bắt đầu tải mô hình Qwen2.5-0.5B ---")
         import os
 
         has_safetensors = any(
@@ -34,9 +38,14 @@ class QwenService:
 
         if has_safetensors:
             local_path = str(self._model_dir)
+            logger.info("Qwen: Tìm thấy local weights, load từ ổ cứng...")
         else:
             local_path = self._model_name
+            logger.info(
+                "Qwen: Không tìm thấy local weights, sẽ tải ~1GB từ Hugging Face..."
+            )
 
+        logger.info("Qwen: Đang tải tokenizer...")
         self._tokenizer = AutoTokenizer.from_pretrained(
             local_path,
             trust_remote_code=False,
@@ -44,19 +53,25 @@ class QwenService:
         )
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
+        logger.info("Qwen: Tokenizer đã sẵn sàng")
 
+        logger.info("Qwen: Đang tải model weights (có thể mất vài phút)...")
         self._model = AutoModelForCausalLM.from_pretrained(
             local_path,
             torch_dtype=torch.float32,
             trust_remote_code=False,
         )
+        logger.info("Qwen: Đưa model lên CPU và set eval mode...")
         self._model.to("cpu")
         self._model.eval()
 
         # Write downloaded files back to local dir when sourced from HF
         if not has_safetensors and self._model_dir.is_dir():
+            logger.info("Qwen: Lưu cached weights xuống ổ cứng...")
             self._tokenizer.save_pretrained(str(self._model_dir))
             self._model.config.save_pretrained(str(self._model_dir))
+
+        logger.info("--- Qwen2.5-0.5B ĐÃ SẴN SÀNG ---")
 
     async def shutdown(self) -> None:
         self._model = None

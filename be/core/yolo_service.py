@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Sequence
 
@@ -7,6 +8,8 @@ from PIL import Image
 
 from core.config import settings
 from core.spatial_service import DetectedObject
+
+logger = logging.getLogger("vqa.yolo")
 
 
 class YOLODetector:
@@ -21,12 +24,16 @@ class YOLODetector:
         self._model = None
 
     async def initialize(self) -> None:
+        logger.info("--- Đang bắt đầu tải mô hình YOLO ---")
         from ultralytics import YOLO
 
+        logger.info("YOLO: Đã khởi tạo class, đang load weights từ ổ cứng...")
         self._model = YOLO(str(self._model_path))
+        logger.info("YOLO: Đã load weights thành công, đang chạy warm-up inference...")
         # Warm up with a dummy image
         dummy = Image.new("RGB", (640, 640))
         self._model(dummy, verbose=False)
+        logger.info("--- YOLO ĐÃ SẴN SÀNG ---")
 
     async def shutdown(self) -> None:
         self._model = None

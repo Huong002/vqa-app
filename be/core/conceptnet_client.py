@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Sequence
 
 import httpx
 
 from core.config import settings
+
+logger = logging.getLogger("vqa.conceptnet")
 
 
 @dataclass(frozen=True)
@@ -29,7 +32,10 @@ class ConceptNetClient:
         self._cache: dict[str, list[CommonsenseRelation]] = {}
 
     async def initialize(self) -> None:
+        logger.info("--- Đang kết nối ConceptNet API ---")
+        logger.info("ConceptNet: Đang tạo HTTP client...")
         self._client = httpx.AsyncClient(timeout=30.0)
+        logger.info("--- ConceptNet API ĐÃ SẴN SÀNG ---")
 
     async def shutdown(self) -> None:
         if self._client is not None:
