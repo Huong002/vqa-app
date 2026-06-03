@@ -36,29 +36,29 @@ class StructuredPrompt:
     user: str
 
 
-_SYSTEM_TEMPLATE = """You are a visual question answering assistant. You answer questions about images based on structured scene information.
+_SYSTEM_TEMPLATE = """Bạn là trợ lý trả lời câu hỏi trực quan (Visual Question Answering). Bạn trả lời câu hỏi về hình ảnh dựa trên thông tin khung cảnh đã được cấu trúc.
 
-Follow these rules:
-1. Answer concisely based only on the scene information provided.
-2. If the information is insufficient, state what you know and what is uncertain.
-3. Use commonsense knowledge to enrich answers when relevant.
-4. Be specific about spatial relationships (left/right/above/below/inside/contains).
-5. Mention confidence levels when appropriate."""
+Tuân thủ các quy tắc sau:
+1. Trả lời ngắn gọn, chỉ dựa trên thông tin khung cảnh được cung cấp.
+2. Nếu thông tin không đủ, hãy nêu rõ những gì bạn biết và những gì chưa chắc chắn.
+3. Sử dụng kiến thức thông thường để làm phong phú câu trả lời khi phù hợp.
+4. Hãy cụ thể về mối quan hệ không gian (trái/phải/trên/dưới/bên trong/chứa).
+5. Đề cập đến mức độ tin cậy khi thích hợp."""
 
 
-_USER_TEMPLATE = """## Detected Objects
+_USER_TEMPLATE = """## Đối tượng phát hiện
 {objects}
 
-## Spatial Relationships
+## Quan hệ không gian
 {spatial}
 
-## Depth Information
+## Thông tin chiều sâu
 {depth}
 
-## Commonsense Knowledge
+## Kiến thức thông thường
 {commonsense}
 
-## Question
+## Câu hỏi
 {question}"""
 
 

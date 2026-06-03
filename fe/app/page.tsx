@@ -10,7 +10,7 @@ import { useVQA } from "@/src/hooks/useVQA"
 export default function Home() {
   const { state, upload, ask, reset } = useVQA()
   const [initialQuestions] = useState<string[]>([
-    "Describe this image in detail.",
+    "Mô tả chi tiết ảnh này.",
   ])
   const [showInitialQuestions, setShowInitialQuestions] = useState(false)
   const [activePreset, setActivePreset] = useState(0)
@@ -49,7 +49,7 @@ export default function Home() {
             VQA App
           </h1>
           <p className="text-sm text-gray-500 dark:text-zinc-400">
-            Visual Question Answering
+            Trả lời câu hỏi trực quan
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function Home() {
             onClick={reset}
             className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-600 transition-colors hover:bg-gray-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
           >
-            New image
+            Ảnh mới
           </button>
         )}
       </header>

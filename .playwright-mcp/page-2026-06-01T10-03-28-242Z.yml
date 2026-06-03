@@ -1,0 +1,13 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading "VQA App" [level=1] [ref=e5]
+        - paragraph [ref=e6]: Visual Question Answering
+    - button "Drop an image here, or click to browse JPEG, PNG, WebP · max 16 MB" [ref=e8] [cursor=pointer]:
+      - img [ref=e9]
+      - paragraph [ref=e11]: Drop an image here, or click to browse
+      - paragraph [ref=e12]: JPEG, PNG, WebP · max 16 MB
+  - button "Open Next.js Dev Tools" [ref=e18] [cursor=pointer]:
+    - img [ref=e19]
+  - alert [ref=e22]

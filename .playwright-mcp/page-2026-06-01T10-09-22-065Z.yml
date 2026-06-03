@@ -1,0 +1,28 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading "VQA App" [level=1] [ref=e5]
+        - paragraph [ref=e6]: Visual Question Answering
+      - button "New image" [ref=e23]
+    - generic [ref=e24]:
+      - img "Uploaded" [ref=e26]
+      - generic [ref=e27]:
+        - generic [ref=e29]:
+          - generic [ref=e30]:
+            - generic [ref=e32]: Describe this image in detail.
+            - generic [ref=e34]:
+              - paragraph [ref=e35]: The image is a cat on a bed. The cat is on top of the bed, and the bed is on the floor. The depth of the image is medium, and the cat is inside the bed.
+              - paragraph [ref=e36]: "confidence: 85%"
+          - generic [ref=e45]:
+            - generic [ref=e47]: What color is the cat?
+            - generic [ref=e49]:
+              - paragraph [ref=e50]: The cat is a brown color.
+              - paragraph [ref=e51]: "confidence: 85%"
+        - generic [ref=e38]:
+          - textbox "Ask a question about this image…" [ref=e39]
+          - button [ref=e40]:
+            - img [ref=e41]
+  - button "Open Next.js Dev Tools" [ref=e18] [cursor=pointer]:
+    - img [ref=e19]
+  - alert [ref=e22]

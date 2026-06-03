@@ -13,10 +13,14 @@ from core.config import settings
 
 
 class QwenService:
-    """Qwen2.5-0.5B causal LM for answer generation.
+    """Qwen2.5-1.5B causal LM for answer generation.
 
-    The model weights will be downloaded from HuggingFace on first
-    ``initialize()`` if the local path does not contain safetensors.
+    Supports two loading modes:
+    - **Full model**: the local ``model_path`` contains ``config.json``
+      with ``model_type`` (e.g. after a previous HF download).
+    - **LoRA adapter**: the local ``model_path`` contains ``adapter_config.json``
+      and PEFT weight files. The base model is downloaded from HuggingFace
+      and the adapter is applied on top.
     """
 
     def __init__(self, model_path: str | Path | None = None) -> None:
@@ -26,37 +30,50 @@ class QwenService:
         self._tokenizer: AutoTokenizer | None = None
 
     async def initialize(self) -> None:
-        import os
+        config_path = self._model_dir / "config.json"
+        adapter_config_path = self._model_dir / "adapter_config.json"
 
-        has_safetensors = any(
-            self._model_dir.glob("*.safetensors")
+        has_full_model = config_path.exists()
+        has_adapter = adapter_config_path.exists()
+
+        tokenizer_path = (
+            str(self._model_dir) if self._model_dir.exists() else self._model_name
         )
-
-        if has_safetensors:
-            local_path = str(self._model_dir)
-        else:
-            local_path = self._model_name
-
         self._tokenizer = AutoTokenizer.from_pretrained(
-            local_path,
+            tokenizer_path,
             trust_remote_code=False,
             padding_side="left",
         )
         if self._tokenizer.pad_token is None:
             self._tokenizer.pad_token = self._tokenizer.eos_token
 
-        self._model = AutoModelForCausalLM.from_pretrained(
-            local_path,
-            torch_dtype=torch.float32,
-            trust_remote_code=False,
-        )
+        if has_full_model:
+            self._model = AutoModelForCausalLM.from_pretrained(
+                str(self._model_dir),
+                torch_dtype=torch.float32,
+                trust_remote_code=False,
+            )
+        else:
+            self._model = AutoModelForCausalLM.from_pretrained(
+                self._model_name,
+                torch_dtype=torch.float32,
+                trust_remote_code=False,
+            )
+
+            if has_adapter:
+                from peft import PeftModel
+
+                self._model = PeftModel.from_pretrained(
+                    self._model, str(self._model_dir)
+                )
+
         self._model.to("cpu")
         self._model.eval()
 
-        # Write downloaded files back to local dir when sourced from HF
-        if not has_safetensors and self._model_dir.is_dir():
+        if not has_adapter and self._model_dir.is_dir():
             self._tokenizer.save_pretrained(str(self._model_dir))
-            self._model.config.save_pretrained(str(self._model_dir))
+            if not has_full_model:
+                self._model.config.save_pretrained(str(self._model_dir))
 
     async def shutdown(self) -> None:
         self._model = None

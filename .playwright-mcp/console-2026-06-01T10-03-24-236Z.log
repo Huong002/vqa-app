@@ -1,0 +1,20 @@
+[    3527ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[    3703ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[    3913ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[    4053ms] [LOG] [Fast Refresh] done in 275ms @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120206ms] [LOG] [ImageUploader] File received: {name: a940c410b05d4210adc31a91660d7431.jpg, size: 83.3 KB, type: image/jpeg, lastModified: 2026-06-01T09:09:02.075Z} @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120232ms] [LOG] [ImageUploader] Validation passed, calling onUpload() @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120236ms] [LOG] [page] handleUpload called: {fileName: a940c410b05d4210adc31a91660d7431.jpg, questions: Array(1)} @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120248ms] [LOG] [useVQA] Validation passed, dispatching UPLOAD_START @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120260ms] [LOG] [useVQA] Calling api.uploadImage... @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120269ms] [LOG] File: a940c410b05d4210adc31a91660d7431.jpg @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120269ms] [LOG] Questions: [Describe this image in detail.] @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120272ms] [LOG] Target URL: http://127.0.0.1:8000/images/analyze @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120277ms] [LOG]   form[file]: File(name=a940c410b05d4210adc31a91660d7431.jpg, size=83.3 KB, type=image/jpeg) @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  120278ms] [LOG]   form[questions]: Describe this image in detail. @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  159087ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  166524ms] [LOG] [Fast Refresh] done in 7555ms @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  192774ms] [LOG] [api] ✅ Upload success (72487ms): {image_id: 290baed6f7a243b5bbf8d7c3b1846650, filename: a940c410b05d4210adc31a91660d7431.jpg, width: 640, height: 428, answers: Array(1)} @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  192782ms] [LOG] [useVQA] api.uploadImage returned (72519ms): {image_id: 290baed6f7a243b5bbf8d7c3b1846650, filename: a940c410b05d4210adc31a91660d7431.jpg, width: 640, height: 428, answers: Array(1)} @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  192784ms] [LOG] [useVQA] Mapped chat entries: [Object] @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477
+[  192788ms] [LOG] [useVQA] Dispatched UPLOAD_SUCCESS, image_id: 290baed6f7a243b5bbf8d7c3b1846650 @ http://localhost:3000/_next/static/chunks/0kic_next_dist_0z41kha._.js:2477

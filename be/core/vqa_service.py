@@ -5,7 +5,7 @@ Stage 1 – Perception:   YOLO11n object detection
                         Shapely spatial relations
 Stage 2 – Knowledge:    ConceptNet commonsense retrieval
                         Visual Genome scene-graph matching
-Stage 3 – Reasoning:    Structured prompt → Qwen2.5-0.5B generation
+Stage 3 – Reasoning:    Structured prompt → Qwen2.5-1.5B generation
 """
 
 from __future__ import annotations

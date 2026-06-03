@@ -11,7 +11,7 @@ interface Props {
 export function QuestionInput({
   onSubmit,
   disabled,
-  placeholder = "Ask a question about this image…",
+  placeholder = "Đặt câu hỏi về ảnh này…",
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
 

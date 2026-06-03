@@ -1,0 +1,13 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - heading "VQA App" [level=1] [ref=e5]
+        - paragraph [ref=e6]: Visual Question Answering
+    - generic [ref=e7]:
+      - button "Analyzing image…":
+        - generic:
+          - paragraph: Analyzing image…
+  - button "Open Next.js Dev Tools" [ref=e18] [cursor=pointer]:
+    - img [ref=e19]
+  - alert [ref=e22]

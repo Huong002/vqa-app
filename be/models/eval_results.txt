@@ -1,0 +1,8 @@
+Accuracy: 8.3% (1/12)
+Dataset: ThucPD/coco-qa-vi
+Stage 1: YOLO v11 + MiDaS depth
+Stage 2: Qwen2.5-0.5B-Instruct + LoRA
+
+Exported models:
+  - yolo11n.pt  (YOLO v11n pre-trained)
+  - vqa-model/  (LoRA adapter for Qwen2.5-0.5B)

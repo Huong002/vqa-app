@@ -39,9 +39,9 @@ class Settings(BaseSettings):
     conceptnet_api_url: str = "https://api.conceptnet.io"
 
     qwen_model_path: str = str(
-        Path(__file__).resolve().parent.parent / "models" / "qwen2.5-0.5b"
+        Path(__file__).resolve().parent.parent / "models" / "qwen2.5-1.5b"
     )
-    qwen_model_name: str = "Qwen/Qwen2.5-0.5B"
+    qwen_model_name: str = "Qwen/Qwen2.5-1.5B"
 
     model_config = {"env_prefix": "VQA_", "env_file": ".env", "extra": "ignore"}
 

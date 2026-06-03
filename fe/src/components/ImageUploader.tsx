@@ -25,13 +25,13 @@ export function ImageUploader({ onUpload, busy }: Props) {
   const validate = useCallback((file: File): boolean => {
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setValidationError(
-        `Unsupported type "${file.type}". Use JPEG, PNG, or WebP.`,
+        `Định dạng "${file.type}" không được hỗ trợ. Vui lòng dùng JPEG, PNG hoặc WebP.`,
       )
       return false
     }
     if (file.size > MAX_UPLOAD_BYTES) {
       setValidationError(
-        `File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max 16 MB.`,
+        `File quá lớn (${(file.size / 1024 / 1024).toFixed(1)} MB). Tối đa 16 MB.`,
       )
       return false
     }
@@ -113,7 +113,7 @@ export function ImageUploader({ onUpload, busy }: Props) {
         <div className="flex flex-col items-center gap-3">
           <span className="h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
           <p className="text-sm text-gray-500 dark:text-zinc-400">
-            Analyzing image…
+            Đang phân tích ảnh…
           </p>
         </div>
       ) : validationError ? (
@@ -137,10 +137,10 @@ export function ImageUploader({ onUpload, busy }: Props) {
             />
           </svg>
           <p className="text-sm font-medium text-gray-700 dark:text-zinc-300">
-            Drop an image here, or click to browse
+            Thả ảnh vào đây, hoặc nhấp để chọn ảnh
           </p>
           <p className="mt-1 text-xs text-gray-400 dark:text-zinc-500">
-            JPEG, PNG, WebP &middot; max 16 MB
+            JPEG, PNG, WebP &middot; tối đa 16 MB
           </p>
         </>
       )}

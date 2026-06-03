@@ -30,7 +30,7 @@ export function ChatMessage({ entry, isLast }: Props) {
           <p>{entry.answer}</p>
           {entry.confidence !== null && (
             <p className="mt-1 text-[11px] text-gray-400 dark:text-zinc-500">
-              confidence: {(entry.confidence * 100).toFixed(0)}%
+              độ tin cậy: {(entry.confidence * 100).toFixed(0)}%
             </p>
           )}
         </div>

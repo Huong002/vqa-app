@@ -20,7 +20,7 @@ export function ChatContainer({ entries, busy }: Props) {
   if (entries.length === 0 && !busy) {
     return (
       <div className="flex flex-1 items-center justify-center text-center text-sm text-gray-400 dark:text-zinc-500">
-        <p>Upload an image to start asking questions.</p>
+        <p>Tải ảnh lên để bắt đầu đặt câu hỏi.</p>
       </div>
     )
   }
